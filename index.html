@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VoxStudio — Professional AI voiceover generator powered by Gemini TTS." />
+  <title>VoxStudio — AI Voiceover Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ========================================================
+       NOTIFICATION AREA
+  ======================================================== -->
+  <div id="notification-area" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================
+       HEADER
+  ======================================================== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-logo" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+            <path d="M8 22V10l14 6-14 6z" fill="white" opacity="0.9"/>
+            <circle cx="23" cy="10" r="3" fill="white" opacity="0.6"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7C3AED"/>
+                <stop offset="1" stop-color="#4F46E5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="header-title">VoxStudio</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="api-status-badge" id="api-status-badge" aria-label="API connection status">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-label" id="status-label">Missing API Key</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="api-key-btn" aria-haspopup="dialog" aria-label="Manage API key">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          API Key
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN CONTENT
+  ======================================================== -->
+  <main id="main-content">
+
+    <!-- Hero Section -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Powered by Gemini 3.1 Flash TTS</div>
+        <h1 class="hero-heading" id="hero-heading">
+          Words that<br/><span class="hero-accent">sound alive</span>
+        </h1>
+        <p class="hero-description">
+          Transform any script into expressive, studio-quality audio using AI voice direction.
+          Choose a voice, set the mood, and let Gemini perform.
+        </p>
+      </div>
+    </section>
+
+    <!-- Generator Card -->
+    <section class="generator-section" aria-label="Voice Generator">
+      <div class="generator-card">
+
+        <!-- ------------------------------------------------
+             SCRIPT INPUT
+        ------------------------------------------------ -->
+        <div class="form-group" id="script-group">
+          <div class="form-label-row">
+            <label class="form-label" for="script-input">Script</label>
+            <span class="form-counters" aria-live="polite" aria-atomic="true">
+              <span id="word-count">0 words</span>
+              <span class="counter-sep">·</span>
+              <span id="char-count">0 chars</span>
+            </span>
+          </div>
+          <textarea
+            id="script-input"
+            class="script-textarea"
+            placeholder="Paste or type your script here…"
+            rows="6"
+            maxlength="4000"
+            aria-required="true"
+            aria-describedby="script-hint"
+          ></textarea>
+          <p class="form-hint" id="script-hint">Max 4,000 characters. The model will speak your script exactly as written — use <code>[pause]</code>, <code>[whispers]</code>, <code>[laughs]</code> tags for delivery cues.</p>
+        </div>
+
+        <div class="divider" role="separator"></div>
+
+        <!-- ------------------------------------------------
+             VOICE SELECTION
+        ------------------------------------------------ -->
+        <div class="form-group">
+          <label class="form-label" for="voice-search">Voice</label>
+          <p class="form-sublabel">Search and select a Gemini voice. Click ▶ to preview.</p>
+
+          <div class="voice-search-wrapper" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-owns="voice-listbox" aria-controls="voice-listbox">
+            <div class="voice-search-input-row">
+              <svg class="voice-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input
+                type="text"
+                id="voice-search"
+                class="voice-search-input"
+                placeholder="Search voices…"
+                autocomplete="off"
+                aria-label="Search voices"
+                aria-autocomplete="list"
+                aria-controls="voice-listbox"
+              />
+              <span class="voice-search-clear" id="voice-search-clear" role="button" tabindex="0" aria-label="Clear voice search" hidden>✕</span>
+            </div>
+            <ul id="voice-listbox" class="voice-listbox" role="listbox" aria-label="Available voices"></ul>
+          </div>
+
+          <div class="selected-voice-display" id="selected-voice-display" aria-live="polite">
+            <div class="selected-voice-card" id="selected-voice-card">
+              <div class="selected-voice-avatar" id="selected-voice-avatar" aria-hidden="true">C</div>
+              <div class="selected-voice-info">
+                <span class="selected-voice-name" id="selected-voice-name">Charon</span>
+                <span class="selected-voice-trait" id="selected-voice-trait">Informative</span>
+              </div>
+              <button class="btn btn-preview" id="preview-btn" aria-label="Preview Charon voice" title="Preview this voice">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                Preview
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider" role="separator"></div>
+
+        <!-- ------------------------------------------------
+             AUDIO PROFILE
+        ------------------------------------------------ -->
+        <div class="form-group">
+          <label class="form-label" for="audio-profile">Audio Profile</label>
+          <p class="form-sublabel">Describe the core character and identity of this voice.</p>
+          <textarea
+            id="audio-profile"
+            class="profile-textarea"
+            placeholder="e.g. Warm and reassuring documentary narrator with gravitas…"
+            rows="3"
+            maxlength="500"
+            aria-describedby="audio-profile-hint"
+          ></textarea>
+          <p class="form-hint" id="audio-profile-hint">Examples: "Confident luxury brand spokesperson" · "Energetic YouTube presenter" · "Calm meditation guide"</p>
+        </div>
+
+        <div class="divider" role="separator"></div>
+
+        <!-- ------------------------------------------------
+             DIRECTOR NOTES
+        ------------------------------------------------ -->
+        <fieldset class="form-group director-notes-group">
+          <legend class="form-label">Director Notes</legend>
+          <p class="form-sublabel">Fine-tune the performance with pace and accent guidance.</p>
+
+          <!-- Pace Slider -->
+          <div class="control-row">
+            <label class="control-label" for="pace-slider">
+              Pace
+              <span class="control-value-badge" id="pace-value-badge">Conversational</span>
+            </label>
+            <div class="slider-track-wrapper" role="group" aria-labelledby="pace-label">
+              <span class="slider-tick-label">Slow</span>
+              <input
+                type="range"
+                id="pace-slider"
+                class="pace-slider"
+                min="0"
+                max="5"
+                step="1"
+                value="2"
+                aria-label="Pace"
+                aria-valuetext="Conversational"
+              />
+              <span class="slider-tick-label">Fast</span>
+            </div>
+            <p class="control-hint" id="pace-hint" aria-live="polite"></p>
+          </div>
+
+          <!-- Accent Dropdown -->
+          <div class="control-row">
+            <label class="control-label" for="accent-select">Accent</label>
+            <select id="accent-select" class="form-select" aria-describedby="accent-hint">
+              <option value="">None specified (auto)</option>
+              <option value="American English accent, General American">American English — General American</option>
+              <option value="American English accent, Southern US drawl">American English — Southern</option>
+              <option value="American English accent, New York City">American English — New York City</option>
+              <option value="British English accent, Received Pronunciation (BBC English)">British English — RP / BBC English</option>
+              <option value="British English accent, Cockney, London">British English — Cockney</option>
+              <option value="British English accent, Scottish">British English — Scottish</option>
+              <option value="British English accent, Welsh">British English — Welsh</option>
+              <option value="Australian English accent">Australian English</option>
+              <option value="Irish English accent">Irish English</option>
+              <option value="South African English accent">South African English</option>
+              <option value="Indian English accent, neutral">Indian English — Neutral</option>
+              <option value="Nigerian English accent">Nigerian English</option>
+              <option value="Caribbean English accent">Caribbean English</option>
+              <option value="Canadian English accent">Canadian English</option>
+              <option value="New Zealand English accent">New Zealand English</option>
+              <option value="neutral, no discernible accent">Neutral / Accent-free</option>
+            </select>
+            <p class="control-hint" id="accent-hint">Select a regional accent for the performance. Choose "None" to let the model decide.</p>
+          </div>
+        </fieldset>
+
+        <!-- ------------------------------------------------
+             GENERATE BUTTON
+        ------------------------------------------------ -->
+        <div class="generate-row">
+          <button class="btn btn-generate" id="generate-btn" aria-label="Generate voiceover">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+            </svg>
+            <span id="generate-btn-label">Generate Voiceover</span>
+            <div class="btn-spinner" id="generate-spinner" aria-hidden="true" hidden>
+              <div class="spinner-ring"></div>
+            </div>
+          </button>
+        </div>
+
+      </div><!-- /generator-card -->
+
+      <!-- ------------------------------------------------
+           AUDIO OUTPUT AREA
+      ------------------------------------------------ -->
+      <div class="audio-output-card" id="audio-output-card" aria-label="Audio output" hidden>
+
+        <div class="audio-output-header">
+          <div class="audio-output-waveform" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <h2 class="audio-output-title">Your Voiceover</h2>
+        </div>
+
+        <!-- Native audio player -->
+        <audio id="audio-player" class="audio-player" controls preload="auto" aria-label="Generated voiceover audio"></audio>
+
+        <!-- Metadata -->
+        <div class="audio-meta" id="audio-meta" aria-label="Audio metadata">
+          <div class="meta-item">
+            <span class="meta-label">Duration</span>
+            <span class="meta-value" id="meta-duration">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">File size</span>
+            <span class="meta-value" id="meta-filesize">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Voice</span>
+            <span class="meta-value" id="meta-voice">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Format</span>
+            <span class="meta-value" id="meta-format">WAV · 24 kHz</span>
+          </div>
+        </div>
+
+        <!-- Download actions -->
+        <div class="audio-actions" role="group" aria-label="Download options">
+          <button class="btn btn-download" id="download-wav-btn" disabled aria-label="Download as WAV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download WAV
+          </button>
+          <button class="btn btn-download btn-download-mp3" id="download-mp3-btn" disabled aria-label="Download as MP3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download MP3
+          </button>
+        </div>
+
+        <p class="mp3-fallback-note" id="mp3-fallback-note" hidden>
+          MP3 conversion is not supported in this browser. WAV download is available.
+        </p>
+
+      </div><!-- /audio-output-card -->
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       FOOTER
+  ======================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <p>VoxStudio uses the <a href="https://ai.google.dev/gemini-api/docs/speech-generation" target="_blank" rel="noopener noreferrer">Gemini TTS API</a>. Your API key is stored only in your browser.</p>
+  </footer>
+
+  <!-- ========================================================
+       API KEY MODAL
+  ======================================================== -->
+  <div class="modal-overlay" id="api-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="api-modal-title" hidden>
+    <div class="modal-card" id="api-modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="api-modal-title">Gemini API Key</h2>
+        <button class="modal-close-btn" id="api-modal-close" aria-label="Close API key modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-description">
+          Your API key is stored locally in your browser and never sent anywhere except directly to Google's Gemini API.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="modal-link">Get a free key →</a>
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="api-key-input">API Key</label>
+          <div class="api-key-input-wrapper">
+            <input
+              type="password"
+              id="api-key-input"
+              class="form-input"
+              placeholder="AIza…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-required="true"
+              aria-describedby="api-key-error"
+            />
+            <button class="api-key-toggle-btn" id="api-key-toggle" aria-label="Show API key" type="button">
+              <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p class="form-error" id="api-key-error" role="alert" aria-live="assertive" hidden></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-danger-ghost" id="remove-key-btn" aria-label="Remove saved API key" hidden>Remove Key</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-ghost" id="api-modal-cancel">Cancel</button>
+          <button class="btn btn-primary" id="save-key-btn">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       PREVIEW LOADING OVERLAY
+  ======================================================== -->
+  <div class="preview-toast" id="preview-toast" role="status" aria-live="polite" hidden>
+    <div class="spinner-ring"></div>
+    <span id="preview-toast-label">Generating preview…</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
